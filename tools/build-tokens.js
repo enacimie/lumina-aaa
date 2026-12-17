@@ -193,7 +193,12 @@ const emitBlock = (themeName, notes = []) => {
 };
 
 const pushBlock = (openLine, closeLine, block) => {
-  for (const n of block.notes) lines.push(` * ${n}`);
+  // Notes MUST be real CSS comments. A bare " * ..." line (the header comment
+  // is already closed at this point) is stray text: the CSS parser folds it
+  // into the following selector, the selector becomes invalid and the WHOLE
+  // rule (all of that theme's tokens) is silently dropped.
+  // Regression guard: tests/lumina.test.js "emitted tokens CSS ...".
+  for (const n of block.notes) lines.push(`/* ${n} */`);
   lines.push(openLine);
   lines.push(...block.body);
   lines.push(closeLine);

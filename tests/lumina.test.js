@@ -339,6 +339,29 @@ test('LUM-FOC-003 integration: consuming CSS renders a >= 2 CSS px double ring',
   assert.ok(inner, 'the double ring must draw focus.inner outside focus.ring (section 8)');
 });
 
+test('emitted tokens CSS: theme notes are comments and every theme block survives parsing', () => {
+  const css = readFileSync(new URL('../tokens/lumina.css', import.meta.url), 'utf8');
+  // Strip valid comments; any remaining line starting with '*' is a stray note
+  // line. Such a line merges into the next selector, makes it invalid and the
+  // browser drops the whole rule (this silently killed light + contrast once).
+  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!/^\s*\*/m.test(stripped), 'stray " * ..." note line outside a comment invalidates the following selector');
+  assert.ok(css.includes('/* Light theme is the default. */'), 'light theme note must be emitted as a CSS comment');
+  // Each theme block must still carry all 59 roles plus color-scheme.
+  const blocks = {
+    light: css.match(/:root\s*\{([^}]*)\}/),
+    dark: css.match(/\[data-theme="dark"\]\s*\{([^}]*)\}/),
+    contrast: css.match(/\[data-theme="contrast"\]\s*\{([^}]*)\}/),
+  };
+  for (const [name, m] of Object.entries(blocks)) {
+    assert.ok(m, `missing ${name} theme block in tokens/lumina.css`);
+    const decls = (m[1].match(/--lum-[a-z0-9-]+:/g) || []).length;
+    assert.equal(decls, ROLE_COUNT, `${name} block must declare all ${ROLE_COUNT} roles, got ${decls}`);
+    assert.ok(/color-scheme:/.test(m[1]), `${name} block must set color-scheme`);
+  }
+  assert.ok(/:where\(:focus-visible\)/.test(css), 'the double focus ring must be emitted');
+});
+
 test('distinctness lists reference defined tokens', () => {
   const known = new Set(TOKEN_ROLES.map((r) => r.role));
   for (const [a, b] of MUST_BE_DISTINCT) {

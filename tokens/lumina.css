@@ -9,7 +9,7 @@
  * Regenerate with: npm run build
  */
 
- * Light theme is the default.
+/* Light theme is the default. */
 :root {
   color-scheme: light;
   --lum-background-default: #F5F7FD;
@@ -201,8 +201,8 @@
   }
 }
 
- * High-contrast theme expresses surface hierarchy with borders, not fills,
- * so the background distinctness pairs are not applicable here.
+/* High-contrast theme expresses surface hierarchy with borders, not fills, */
+/* so the background distinctness pairs are not applicable here. */
 [data-theme="contrast"] {
   color-scheme: light;
   --lum-background-default: #FFFFFF;

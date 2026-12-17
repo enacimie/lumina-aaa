@@ -1,5 +1,23 @@
 # LUMINA Changelog
 
+## Unreleased: CSS emitter fix (stray theme notes)
+
+- `tools/build-tokens.js` `pushBlock()` emitted theme notes as bare ` * ...`
+  lines after the header comment was already closed. The CSS parser folds such
+  a stray line into the following selector; the selector becomes invalid and
+  the whole rule is dropped. Effect: the `:root` (light) and
+  `[data-theme="contrast"]` token blocks never applied, so every `--lum-*`
+  resolved to nothing in those themes (transparent fills, default text/borders),
+  while dark (which carries no notes) worked. The token JSON and the AAA audit
+  were unaffected because they read token values, not the emitted CSS.
+- Disposition: notes are now emitted as real `/* ... */` comments; `tokens/`
+  regenerated. Token values and the certification hash are unchanged.
+- Regression guard: `tests/lumina.test.js` "emitted tokens CSS: theme notes are
+  comments and every theme block survives parsing" strips comments and rejects
+  any remaining stray `*` line, and asserts each theme block still declares all
+  59 roles plus `color-scheme`. Verified to fail on the pre-fix CSS and pass on
+  the corrected CSS.
+
 ## 0.3.0: Formal rebuild (from the v0.2 audit)
 
 The v0.2 JSON export was audited structurally and computationally. Every
